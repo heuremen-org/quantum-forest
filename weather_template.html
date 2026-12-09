@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qubit Forecast: Rigetti Cepheus-1-108Q</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Fraunces:opsz,wght@9..144,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 29,27 3,27' fill='none' stroke='%23b59746' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#0c0c14;--panel:#141420;--iron:#3b3421;--thread:#ecdcaa;--dim:#a08c5a;--gold:#b59746;--hot:#d0705a;--cool:#7fb38a;--text:#e8e2cf;--muted:#9a937f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font-family:'Archivo',-apple-system,'Segoe UI',Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+nav a{color:var(--dim);font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-decoration:none;margin-right:16px}nav a.on{color:var(--thread)}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(1.8rem,4vw,2.6rem);margin:10px 0 4px;text-wrap:balance}
+.sub{color:var(--muted);max-width:70ch}.mono{font-family:'IBM Plex Mono',monospace}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.stat{background:var(--panel);border:1px solid var(--iron);border-radius:6px;padding:10px 14px;min-width:130px}
+.stat b{display:block;font-family:'Fraunces',Georgia,serif;font-size:1.9rem;font-weight:500}.stat span{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--muted)}
+.hot b{color:var(--hot)}.cool b{color:var(--cool)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}button{font:inherit;font-family:'IBM Plex Mono',monospace;font-size:.72rem;background:var(--panel);color:var(--thread);border:1px solid var(--iron);padding:5px 9px;border-radius:4px;cursor:pointer}
+button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+.q{aspect-ratio:1;border-radius:5px;position:relative;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:clamp(.55rem,1.2vw,.78rem);color:rgba(0,0,0,.75);cursor:default;transition:transform .15s,background .6s;border:2px solid transparent}
+.q:hover{transform:scale(1.15);z-index:2}.q.ABOVE{border-color:var(--hot);box-shadow:0 0 10px rgba(208,112,90,.55)}.q.BELOW{border-color:var(--cool)}.q.na{background:#1c1c28!important;color:var(--muted)}
+.q.moved::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#fff6dc}
+#tip{position:fixed;pointer-events:none;background:#0c0c14ee;border:1px solid var(--gold);border-radius:6px;padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:.72rem;max-width:280px;display:none;z-index:9}
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--muted);margin:12px 0}
+.ramp{width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,#1f4d3a,#7fb38a,#e9d27a,#d08a4a,#d0705a)}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.3rem;color:var(--thread);margin:30px 0 4px}
+.hero{background:radial-gradient(120% 140% at 0% 0%,#2a2414 0%,#141420 55%,#0c0c14 100%);border:1px solid var(--iron);border-radius:16px;padding:22px;margin:14px 0}
+.loc{color:var(--dim);font-size:.78rem}.now{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:10px 0 16px}.icon{font-size:clamp(3.4rem,9vw,5.2rem);line-height:1;filter:drop-shadow(0 0 18px rgba(233,210,122,.35))}
+.temp{font-family:'Fraunces',Georgia,serif;font-size:clamp(3rem,9vw,4.6rem);line-height:1}.cond{font-size:1.15rem;color:var(--thread)}.feels{color:var(--muted);font-size:.9rem}
+.hl{margin-left:auto;display:flex;gap:18px}.hl b{display:block;font-family:'Fraunces',Georgia,serif;font-size:1.4rem;font-weight:500}.hl span{font-size:.68rem;color:var(--muted)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.slot{flex:0 0 86px;background:#0c0c1499;border:1px solid var(--iron);border-radius:10px;padding:8px;text-align:center;cursor:pointer}
+.slot.on{border-color:var(--gold)}.slot .t{font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--muted)}.slot .i{font-size:1.6rem}.slot .v{font-family:'IBM Plex Mono',monospace;font-size:.78rem}.slot .h{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--hot)}
+.warn{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.w{background:var(--panel);border:1px solid var(--iron);border-left:3px solid var(--hot);border-radius:8px;padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:.74rem}
+.w b{font-size:1rem;color:var(--thread)}.cta{margin:28px 0 8px;background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:14px 16px}.cta a{color:var(--gold)}
+footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:75ch}
+@media(max-width:560px){.grid{grid-template-columns:repeat(9,minmax(0,1fr))}}
+#livebar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+ background:linear-gradient(90deg,#1b1a10,#3b3421,#b59746,#3b3421,#1b1a10);background-size:300% 100%;animation:shimmer 6s linear infinite;color:#0c0c14;text-decoration:none;box-shadow:0 -6px 30px rgba(181,151,70,.35)}
+#livebar .dot{width:12px;height:12px;border-radius:50%;background:#d0705a;box-shadow:0 0 0 0 rgba(208,112,90,.8);animation:pulse 1.4s infinite}
+#livebar b{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.05rem;color:#fff6dc;text-shadow:0 1px 2px #000}
+#livebar .st{font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:#fff6dc;opacity:.9}#livebar .cta{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:.8rem;background:#0c0c14;color:#ecdcaa;padding:6px 12px;border-radius:4px;border:1px solid #ecdcaa}
+@keyframes shimmer{to{background-position:300% 0}}@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(208,112,90,0)}100%{box-shadow:0 0 0 0 rgba(208,112,90,0)}}
+@media(prefers-reduced-motion:reduce){#livebar,#livebar .dot{animation:none}}
+body{padding-bottom:120px}
+#tip{z-index:60}.q:focus-visible{outline:2px solid var(--thread);outline-offset:2px;transform:scale(1.15);z-index:2}
+.spk{display:block;width:100%;max-width:240px;height:auto;margin-top:6px}.spk .m{fill:none;stroke:var(--thread);stroke-width:1.5}.spk .p{fill:none;stroke:var(--gold);stroke-width:1;stroke-dasharray:3 3}
+.spk .d{fill:var(--thread)}.spk .d.h{fill:var(--hot)}.spk .c{fill:none;stroke:var(--thread);stroke-width:1}.spkk{color:var(--muted)}.spkk i{font-style:normal;color:var(--hot)}</style></head><body><div class="wrap">
+<nav><a href="/" class="on">qubit forecast</a><a href="/map">system map</a><a href="/build">build log</a></nav>
+<div class="hero"><div class="loc mono">Rigetti Cepheus-1-108Q · Amazon Braket · <span id="ago"></span></div>
+<div class="now"><div class="icon" id="icon"></div><div><div class="temp" id="temp"></div><div class="cond" id="cond"></div><div class="feels" id="feels"></div></div>
+<div class="hl"><div><span class="mono">HIGH</span><b id="hi"></b></div><div><span class="mono">LOW</span><b id="lo"></b></div></div></div>
+<div class="strip" id="strip"></div></div>
+<h2>Storm warnings</h2><p class="sub">Measured, not forecast: qubits whose 95% interval sits wholly above Rigetti&rsquo;s published figure, furthest first, for the reading shown.</p><div class="warn" id="warn"></div>
+<h2>Radar</h2><p class="sub">Every qubit, colored by our measured readout error for the reading shown. Red ring: the whole 95% interval sits above Rigetti&rsquo;s published figure. Green ring: wholly below.</p>
+<div class="stats" id="stats"></div>
+<div class="bar"><button id="mv">show qubits that changed since the last reading</button><span class="mono" id="when" style="color:var(--muted);font-size:.72rem"></span></div>
+<p class="sub" id="wnote" style="font-size:.72rem"></p>
+<div class="grid" id="grid"></div>
+<div class="legend"><span>readout error</span><div class="ramp"></div><span id="rlo"></span>→<span id="rhi"></span><span>· ring: red = worse than published, green = better</span></div>
+<div id="tip"></div>
+<div class="cta"><b>Running on this chip tomorrow?</b> Get your exact qubits checked before you pay for the shots. <a href="https://quantumidleaudit.com">quantumidleaudit.com</a></div>
+<p class="sub">Next up: a next-day forecast for each qubit, from models we're building. Watch them train on the <a href="/build" style="color:var(--gold)">build log</a>.</p>
+<footer id="ft"></footer>
+</div>
+<script>
+const $=i=>document.getElementById(i);let W,cur,showMoved=false;
+const ramp=['#1f4d3a','#7fb38a','#e9d27a','#d08a4a','#d0705a'];
+function col(x,lo,hi){if(x==null)return null;const t=Math.max(0,Math.min(1,(Math.log(x)-Math.log(lo))/(Math.log(hi)-Math.log(lo))))*(ramp.length-1);const i=Math.min(ramp.length-2,Math.floor(t)),f=t-i;
+ const a=ramp[i],b=ramp[i+1],h=s=>[1,3,5].map(k=>parseInt(s.slice(k,k+2),16));const A=h(a),B=h(b);return 'rgb('+A.map((v,k)=>Math.round(v+(B[k]-v)*f)).join(',')+')'}
+const pct=x=>x==null?'n/a':(100*x).toFixed(2)+'%';
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
+const sky=r=>{const t=r.tally||{},n=Object.keys(r.qubits).length||1,f=(t.ABOVE||0)/n;return f>0.33?'⛈️':f>0.2?'🌧️':f>0.1?'⛅':'☀️'};
+const skyWord=r=>{const t=r.tally||{},n=Object.keys(r.qubits).length||1,f=(t.ABOVE||0)/n;return f>0.33?'Stormy':f>0.2?'Showers':f>0.1?'Partly cloudy':'Clear'};
+function hero(){const r=W.rounds[cur],qs=r.qubits,ids=Object.keys(qs);const m=med(ids.map(i=>qs[i].e)),pm=med(ids.map(i=>qs[i].pub));
+ const pend=r.source==='window'&&!ids.some(i=>qs[i].call);$('icon').textContent=pend?'🌡️':sky(r);$('temp').textContent=pct(m);$('cond').textContent=pend?'Measured · '+(r.comparison||'published comparison pending'):skyWord(r)+' · '+((r.tally||{}).ABOVE||0)+' qubits measured running hot';
+ $('feels').textContent='measured '+r.stamp.slice(0,4)+'-'+r.stamp.slice(4,6)+'-'+r.stamp.slice(6,8)+' · median of '+ids.length+' qubits (qubit '+[...Array(108).keys()].filter(i=>!(i in qs)).join(', ')+' not measured)'+(pm==null?'':' · Rigetti publishes '+pct(pm))+(r.source==='window'?' · '+r.label+', Cepheus forecast window (replaces the paused freezer rounds from '+(r.switch_utc||'').slice(11,16)+'Z on 9 Dec)':'');
+ const s=ids.filter(i=>qs[i].e!=null).sort((a,b)=>qs[b].e-qs[a].e);$('hi').textContent=pct(qs[s[0]].e)+' q'+s[0];$('lo').textContent=pct(qs[s[s.length-1]].e)+' q'+s[s.length-1];
+ const end=Date.parse((r.ended||'').replace(' ','T').replace(/\+00:00$/,'Z'));$('ago').textContent=isNaN(end)?'':'read '+Math.round((Date.now()-end)/3600000)+' h ago';
+ $('strip').innerHTML=W.rounds.map((x,k)=>{const xm=med(Object.values(x.qubits).map(q=>q.e));return `<div class="slot ${k===cur?'on':''}" data-k="${k}"><div class="t">${x.stamp.slice(4,6)}/${x.stamp.slice(6,8)} ${x.stamp.slice(9,11)}:${x.stamp.slice(11,13)}</div><div class="i">${x.source==='window'&&!Object.values(x.qubits).some(q=>q.call)?'🌡️':sky(x)}</div>${x.source==='window'&&(k===0||W.rounds[k-1].source!=='window')?'<div class="t">window from '+(x.switch_utc||'').slice(11,16)+'Z</div>':''}<div class="v">${pct(xm)}</div><div class="h">${x.source==='window'&&!Object.values(x.qubits).some(q=>q.call)?'no comparison':((x.tally||{}).ABOVE||0)+' hot'}</div></div>`}).join('');
+ document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{cur=+b.dataset.k;render()});
+ const hot=ids.filter(i=>qs[i].call==='ABOVE'&&qs[i].pub!=null).sort((a,b)=>(qs[b].e-qs[b].pub)-(qs[a].e-qs[a].pub)).slice(0,8);
+ $('warn').innerHTML=hot.map(i=>`<div class="w">⚡ <b>q${i}</b><br>measured ${pct(qs[i].e)}<br>published ${pct(qs[i].pub)}</div>`).join('')||'<div class="w" style="border-left-color:var(--cool)">No warnings this reading.</div>'}
+// trend sparkline: one point per reading in W.rounds order; "ran hot" = that reading's verdict call === 'ABOVE'
+function sparkData(w,i){const s=w.rounds.map(r=>{const q=r.qubits[i];return q?{e:q.e==null?null:q.e,pub:q.pub==null?null:q.pub,hot:q.call==='ABOVE'}:{e:null,pub:null,hot:false}});
+ return {s,read:w.rounds.filter(r=>r.qubits[i]).length,hot:s.filter(x=>x.hot).length}}
+function spark(i){const d=sparkData(W,i),s=d.s,n=s.length,vals=s.flatMap(x=>[x.e,x.pub]).filter(x=>x!=null);if(!vals.length)return '';
+ const Wd=240,H=56,P=5;let a=Math.min(...vals),b=Math.max(...vals);if(b-a<1e-9){a-=0.001;b+=0.001}
+ const X=k=>(P+(n>1?k*(Wd-2*P)/(n-1):(Wd-2*P)/2)).toFixed(1),Y=v=>(H-P-(v-a)*(H-2*P)/(b-a)).toFixed(1);
+ const path=key=>{let o='',up=false;s.forEach((x,k)=>{if(x[key]==null){up=false;return}o+=(up?'L':'M')+X(k)+' '+Y(x[key]);up=true});return o};
+ const dots=s.map((x,k)=>x.e==null?'':`<circle class="d${x.hot?' h':''}" cx="${X(k)}" cy="${Y(x.e)}" r="${x.hot?2.6:1.8}"/>`).join('');
+ const now=s[cur]&&s[cur].e!=null?`<circle class="c" cx="${X(cur)}" cy="${Y(s[cur].e)}" r="4.5"/>`:'';
+ return `<svg class="spk" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="measured error across ${n} readings; dashed: published"><path class="p" d="${path('pub')}"/><path class="m" d="${path('e')}"/>${dots}${now}</svg>`+
+  `<span class="spkk">solid: measured · dashed: published · ran hot (verdict ABOVE) in <i>${d.hot}</i> of ${d.read} readings</span>`}
+const hideTip=()=>{$('tip').style.display='none'};
+addEventListener('scroll',hideTip,{passive:true});addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.q'))hideTip()});
+function render(){hero();const r=W.rounds[cur],prev=W.rounds[cur-1];const qs=r.qubits;const ids=Object.keys(qs).map(Number).sort((a,b)=>a-b);
+ const es=ids.map(i=>qs[i].e).filter(x=>x>0).sort((a,b)=>a-b);const lo=es[Math.floor(es.length*.05)]||0.005,hi=es[Math.floor(es.length*.95)]||0.2;$('rlo').textContent=pct(lo);$('rhi').textContent=pct(hi);
+ const t=r.tally||{};if(r.source==='window'&&!ids.some(i=>qs[i].call)){$('stats').innerHTML=`<div class="stat"><b>${ids.length}</b><span>qubits read this round</span></div><div class="stat"><b>n/a</b><span>${r.comparison||'comparison with Rigetti&rsquo;s published figure pending'}</span></div>`}else $('stats').innerHTML=[['hot','ABOVE','read worse than published'],['cool','BELOW','read better than published'],['','CONSISTENT','match what is published'],['','CANNOT_TELL','too close to call'],['','TOO_WIDE_TO_RESOLVE','interval too wide to resolve']].filter(([c,k])=>k!=='TOO_WIDE_TO_RESOLVE'||t[k]).map(([c,k,l])=>`<div class="stat ${c}"><b>${t[k]||0}</b><span>${l}</span></div>`).join('')+
+  `<div class="stat"><b>${ids.length}</b><span>qubits read this round</span></div>`;
+ $('wnote').textContent=W.words_note||'';$('when').textContent=r.source==='window'?'reading sent '+(r.ended||'').slice(0,16)+' UTC · '+r.shots+' shots per state, one copy (no copy check) · '+(r.ruler||'')+' · same circuits as the freezer rounds; the window\'s usable-qubit set'+((W.window&&W.window.band_reason)?' · CONSISTENT means within 0.02 of the published error, our band: "'+W.window.band_reason+'; our choice, not Rigetti\'s"':''):'reading ended '+(r.ended||'').slice(0,16)+' UTC · '+r.shots+' shots per state per copy · '+r.ruler;
+ $('grid').innerHTML=ids.map(i=>{const q=qs[i],p=prev&&prev.qubits[i];const moved=p&&p.call&&q.call&&p.call!==q.call;const c=col(q.e,lo,hi);
+  return `<div class="q ${q.call||''} ${c?'':'na'} ${showMoved&&moved?'moved':''}" style="${c?'background:'+c:''};${showMoved&&!moved?'opacity:.25':''}" data-i="${i}" tabindex="0">${i}</div>`}).join('');
+ document.querySelectorAll('.q').forEach(el=>{const show=(x,y)=>{const i=el.dataset.i,q=qs[i],p=prev&&prev.qubits[i];const tip=$('tip');tip.style.display='block';tip.style.left=Math.max(4,Math.min(x+14,innerWidth-300))+'px';tip.style.top=(y+14)+'px';
+   tip.innerHTML=`<b>qubit ${i}</b><br>measured error ${pct(q.e)}${q.lo!=null?' (95%: '+pct(q.lo)+' to '+pct(q.hi)+')':''}<br>prepared 0 read 1: ${pct(q.e01)}${q.ci01?' (95%: '+pct(q.ci01[0])+' to '+pct(q.ci01[1])+')':''} · prepared 1 read 0: ${pct(q.e10)}${q.ci10?' (95%: '+pct(q.ci10[0])+' to '+pct(q.ci10[1])+')':''}<br>Rigetti published: ${pct(q.pub)}<br>verdict: ${q.call||(r.source==='window'?(q.reason||'published comparison pending'):'n/a')}<br><a href="/q/${i}" style="color:#e9d27a;pointer-events:auto">Open q${i} page &rarr;</a>${p?'<br>last reading: '+(p.call||'n/a'):''}`+spark(i);const th=tip.offsetHeight;if(y+14+th>innerHeight-4)tip.style.top=Math.max(4,y-th-14)+'px'};
+  el.onmousemove=e=>show(e.clientX,e.clientY);el.onmouseleave=el.onblur=hideTip;const at=()=>{const b=el.getBoundingClientRect();show(b.left,b.bottom)};el.onfocus=at;el.onclick=e=>{e.stopPropagation();at()}})}
+fetch('/weather.json',{cache:'no-store'}).then(r=>r.json()).then(w=>{W=w;cur=w.rounds.length-1;
+ $('mv').onclick=()=>{showMoved=!showMoved;$('mv').classList.toggle('on',showMoved);render()};
+ $('ft').textContent='Measured on our own Amazon Braket account; each qubit prepared in 0 and in 1, '+w.rounds.length+' completed readings so far. Published figures are Rigetti\'s readout fidelity at the time of each reading. Heuremen LLC is not affiliated with Rigetti or Amazon.';render()});
+</script><a id="livebar" href="/build"><span class="dot"></span><b>__BANNER__</b><span class="st" id="lbst"></span><span class="cta">__CTA__</span></a><script>async function lb(){try{const t=await (await fetch("/train",{cache:"no-store"})).json();const R=t.runs||[];const r=R.filter(x=>x.status==="running")[0]||R.filter(x=>x.status==="clean").slice(-1)[0]||R.slice(-1)[0];if(r)document.getElementById("lbst").textContent=r.name+" · step "+r.step+" of "+r.total}catch(e){}}lb();setInterval(lb,15000)</script></body></html>

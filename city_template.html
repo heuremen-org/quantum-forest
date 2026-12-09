@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en" data-base="/cities/"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qubit Weather</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Fraunces:opsz,wght@9..144,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 29,27 3,27' fill='none' stroke='%23b59746' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#0c0c14;--panel:#141420;--iron:#3b3421;--thread:#ecdcaa;--dim:#a08c5a;--gold:#b59746;--hot:#d0705a;--cool:#7fb38a;--text:#e8e2cf;--muted:#9a937f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font-family:'Archivo',-apple-system,'Segoe UI',Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(12px,env(safe-area-inset-left,0px)) 48px max(12px,env(safe-area-inset-right,0px))}
+.mono{font-family:'IBM Plex Mono',monospace}.sub{color:var(--muted);font-size:.78rem}
+.cities{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.city{flex:0 0 auto;min-width:112px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--iron);border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;color:var(--text);font:inherit}
+.city.on{border-color:var(--gold);background:#2a2414}.city .n{font-family:'Fraunces',Georgia,serif;font-size:1.05rem;color:var(--thread)}.city .h{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--muted);display:block;max-width:180px;white-space:normal}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.2rem;color:var(--thread);margin:26px 0 6px}
+.hero{background:radial-gradient(120% 140% at 0% 0%,#2a2414 0%,#141420 55%,#0c0c14 100%);border:1px solid var(--iron);border-radius:16px;padding:16px;margin:10px 0}
+.loc{color:var(--dim);font-size:.72rem}.now{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:8px 0 4px}
+.temp{font-family:'Fraunces',Georgia,serif;font-size:clamp(2.6rem,12vw,4.4rem);line-height:1}.cond{font-size:1.05rem;color:var(--thread)}.feels{color:var(--muted);font-size:.78rem}
+.hl{display:flex;gap:18px}.hl b{display:block;font-family:'Fraunces',Georgia,serif;font-size:1.2rem;font-weight:500}.hl span{font-size:.64rem;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+button.m{font:inherit;font-family:'IBM Plex Mono',monospace;font-size:.72rem;background:var(--panel);color:var(--thread);border:1px solid var(--iron);padding:6px 10px;border-radius:4px;cursor:pointer;min-height:32px}
+button.m.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.stat{background:var(--panel);border:1px solid var(--iron);border-radius:6px;padding:8px 10px}
+.stat b{display:block;font-family:'Fraunces',Georgia,serif;font-size:1.4rem;font-weight:500}.stat span{font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--muted)}
+.hot b{color:var(--hot)}.cool b{color:var(--cool)}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.q{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:rgba(0,0,0,.75);cursor:pointer;border:2px solid transparent}
+.q.na{background:#1c1c28!important;color:var(--muted)}.q:focus-visible{outline:2px solid var(--thread);outline-offset:2px}
+.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--muted);margin:10px 0}
+.ramp{width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#1f4d3a,#7fb38a,#e9d27a,#d08a4a,#d0705a)}.ramp.rev{transform:scaleX(-1)}
+.slotbox{background:var(--panel);border:1px dashed var(--iron);border-radius:10px;padding:18px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--muted)}
+#tip{position:fixed;left:8px;right:8px;bottom:8px;background:#0c0c14f2;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:.72rem;display:none;z-index:60}
+#tip table{border-collapse:collapse;width:100%}#tip td{padding:2px 6px 2px 0;vertical-align:top}#tip td:first-child{color:var(--muted)}
+footer{margin-top:30px;color:var(--muted);font-size:.72rem}
+@media(min-width:600px){.wrap{padding-top:24px}.grid{grid-template-columns:repeat(12,minmax(0,1fr))}.q{font-size:.72rem}.hl{margin-left:auto}#tip{left:auto;right:16px;bottom:16px;max-width:340px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(16,minmax(0,1fr))}}
+</style></head><body><div class="wrap">
+<div class="cities" id="cities" role="tablist" aria-label="cities"></div>
+<div class="hero"><div class="loc mono" id="loc"></div>
+<div class="now"><div><div class="temp" id="temp"></div><div class="feels" id="tempk"></div><div class="cond" id="cond"></div></div>
+<div class="hl"><div><span class="mono">HIGH</span><b id="hi"></b></div><div><span class="mono">LOW</span><b id="lo"></b></div></div></div>
+<div class="feels mono" id="feels"></div></div>
+<div class="bar" id="metrics"></div>
+<h2>Now</h2><div class="sub mono" id="nowsrc"></div>
+<div class="stats" id="stats"></div>
+<div class="grid" id="grid"></div>
+<div class="legend"><span id="lname"></span><div class="ramp" id="ramp"></div><span id="rlo"></span>&rarr;<span id="rhi"></span></div>
+<h2>Forecast</h2><div class="sub mono" id="fsrc"></div>
+<div class="stats" id="fstats"></div>
+<div class="grid" id="fgrid"></div>
+<h2>Last forecast check</h2>
+<div class="slotbox" id="check"></div>
+<footer class="mono" id="ft"></footer>
+</div><div id="tip" role="dialog"></div>
+<script>
+const $=i=>document.getElementById(i),BASE=document.documentElement.dataset.base||'/',NO='no figure';
+const M={readout_error:{l:'readout error',f:'pct',low:true,fk:['readout_error']},t1_us:{l:'T1',f:'us',low:false,fk:['T1']},t2_us:{l:'T2',f:'us',low:false,fk:['T2']},gate_error_sx:{l:'gate error (sx)',f:'pct',low:true,fk:['gate_error','sx','gate_error_sx']}};
+let IDX,C,metric='readout_error';const cache={};
+const isN=x=>typeof x==='number'&&isFinite(x);
+const fmt=(x,k)=>!isN(x)?NO:M[k].f==='pct'?(100*x).toFixed(x<0.001?3:2)+'%':x.toFixed(1)+' µs';
+const med=a=>{a=a.filter(isN).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ramp=['#1f4d3a','#7fb38a','#e9d27a','#d08a4a','#d0705a'];
+function col(x,lo,hi,lowGood){if(!isN(x)||x<=0||!(lo>0)||!(hi>lo))return null;let t=(Math.log(x)-Math.log(lo))/(Math.log(hi)-Math.log(lo));t=Math.max(0,Math.min(1,t));if(!lowGood)t=1-t;t*=ramp.length-1;
+ const i=Math.min(ramp.length-2,Math.floor(t)),f=t-i,h=s=>[1,3,5].map(k=>parseInt(s.slice(k,k+2),16)),A=h(ramp[i]),B=h(ramp[i+1]);return 'rgb('+A.map((v,k)=>Math.round(v+(B[k]-v)*f)).join(',')+')'}
+const short=c=>c.startsWith('ibm_')?c.slice(4):c.split('_').pop();
+function fcell(q,k){const f=(C.forecast.qubits||{})[q]||{};for(const n of M[k].fk)if(f[n])return f[n];return null}
+function pickers(){$('cities').innerHTML=IDX.cities.map(c=>`<button class="city ${C&&c.city===C.city?'on':''}" role="tab" data-c="${esc(c.city)}"><span class="n">${esc(short(c.city))}</span><span class="h">${esc(c.headline)}</span></button>`).join('');
+ document.querySelectorAll('.city').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c});
+ $('metrics').innerHTML=Object.keys(M).map(k=>`<button class="m ${k===metric?'on':''}" data-k="${k}">${M[k].l}</button>`).join('');
+ document.querySelectorAll('button.m').forEach(b=>b.onclick=()=>{metric=b.dataset.k;render()})}
+function grid(el,ids,val,k){const vs=ids.map(val).filter(x=>isN(x)&&x>0).sort((a,b)=>a-b);const lo=vs[Math.floor(vs.length*.05)],hi=vs[Math.floor(vs.length*.95)];
+ el.innerHTML=ids.map(i=>{const c=col(val(i),lo,hi,M[k].low);return `<div class="q ${c?'':'na'}" style="${c?'background:'+c:''}" data-i="${i}" tabindex="0" aria-label="qubit ${i}">${i}</div>`}).join('');
+ el.querySelectorAll('.q').forEach(e=>{e.onclick=e.onfocus=()=>tip(e.dataset.i)});return [lo,hi]}
+function tip(i){const q=(C.now.qubits||{})[i]||{};const rows=Object.keys(M).map(k=>{const f=fcell(i,k);return `<tr><td>${M[k].l}</td><td>${fmt(q[k],k)}</td><td>${f?(isN(f.value)?fmt(f.value,k):'')+(f.label&&f.label!==NO?' '+esc(f.label):'')||NO:NO}</td></tr>`}).join('');
+ const t=$('tip');t.innerHTML=`<b>qubit ${esc(i)}</b><table><tr><td></td><td>now</td><td>forecast</td></tr>${rows}</table>`;t.style.display='block'}
+document.addEventListener('click',e=>{if(!e.target.closest('.q')&&!e.target.closest('#tip'))$('tip').style.display='none'});addEventListener('keydown',e=>{if(e.key==='Escape')$('tip').style.display='none'});
+function render(){pickers();const n=C.now,qs=n.qubits||{},ids=Object.keys(qs).map(Number).sort((a,b)=>a-b),k=metric;
+ document.title='Qubit Weather: '+short(C.city);
+ $('loc').textContent=[C.city,C.maker,C.source,n.snapshot_utc===NO?NO:n.snapshot_utc].join(' · ');
+ const vals=ids.map(i=>qs[i][k]);$('temp').textContent=fmt(med(vals),k);$('tempk').textContent='median '+M[k].l;$('cond').textContent=C.headline.text;
+ const s=ids.filter(i=>isN(qs[i][k])).sort((a,b)=>qs[b][k]-qs[a][k]),worst=M[k].low?s[0]:s[s.length-1],best=M[k].low?s[s.length-1]:s[0];
+ $('hi').textContent=worst==null?NO:fmt(qs[worst][k],k)+' q'+worst;$('lo').textContent=best==null?NO:fmt(qs[best][k],k)+' q'+best;
+ $('feels').textContent='yesterday '+C.yesterday.snapshot_utc+(n.published_at&&n.published_at!==NO?' · last_update_date '+n.published_at:'');
+ $('nowsrc').textContent=C.source+' · '+n.snapshot_utc;
+ const ch=(C.changes||{})[k];const nf=ids.filter(i=>!isN(qs[i][k])).length;
+ $('stats').innerHTML=[['',ids.length,'qubits'],['',nf,NO],['hot',ch&&ch!==NO?ch.worse:NO,'worse than yesterday'],['cool',ch&&ch!==NO?ch.better:NO,'better than yesterday'],['',ch&&ch!==NO?ch.same:NO,'same as yesterday']].map(([c,v,l])=>`<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+ const [lo,hi]=grid($('grid'),ids,i=>qs[i][k],k);$('lname').textContent=M[k].l;$('ramp').className='ramp'+(M[k].low?'':' rev');$('rlo').textContent=fmt(lo,k);$('rhi').textContent=fmt(hi,k);
+ const F=C.forecast,fids=Object.keys(F.qubits||{}).map(Number).sort((a,b)=>a-b),fv=i=>{const c=fcell(i,k);return c&&isN(c.value)?c.value:null};
+ $('fsrc').textContent=F.status==='ok'?[F.source,'frozen '+F.frozen_at_utc,F.target].join(' · '):F.source;
+ const fn=fids.filter(i=>fv(i)!=null);
+ $('fstats').innerHTML=[['',F.status,'status'],['',fn.length?fmt(med(fn.map(fv)),k):NO,'median '+M[k].l],['',fids.length,'qubits with a forecast']].map(([c,v,l])=>`<div class="stat ${c}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+ if(fids.length)grid($('fgrid'),fids,fv,k);else $('fgrid').innerHTML='<div class="slotbox" style="grid-column:1/-1">'+NO+'</div>';
+ $('check').textContent=C.last_check.status==='empty'?'no score yet':String(C.last_check.score);
+ $('ft').textContent=C.source+' · '+F.source}
+function load(c){if(cache[c]){C=cache[c];render();return}fetch(BASE+c+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{cache[c]=C=j;render()}).catch(()=>{$('loc').textContent=c+' · '+NO})}
+function route(){const h=decodeURIComponent(location.hash.slice(1));const c=IDX.cities.find(x=>x.city===h)||IDX.cities.find(x=>x.city==='ibm_fez')||IDX.cities[0];if(c)load(c.city)}
+fetch(BASE+'index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{IDX=j;pickers();route()}).catch(()=>{$('loc').textContent=NO});addEventListener('hashchange',route);
+</script></body></html>

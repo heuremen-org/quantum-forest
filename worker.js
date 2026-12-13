@@ -15,7 +15,7 @@ const QP = JSON.parse(qpagesTxt);
 // with a minimal header only: the qubit-forecast nav becomes one label, the build-log teaser line is removed and the live build banner hidden.
 const FOREST = h => h === 'quantum-forest.org' || h === 'www.quantum-forest.org';
 const weatherForest = weather
-  .replace(/<nav>[\s\S]*?<\/nav>/, '<nav><a href="/" class="on">Quantum Forest \u00b7 Qubit Weather</a></nav>')
+  .replace(/<nav>[\s\S]*?<\/nav>/, '<nav><a href="/" class="on">Quantum Forest \u00b7 Qubit Weather</a><a href="https://quantumqubitforecast.com">quantumqubitforecast.com</a></nav>')
   .replace(/<p class="sub">Next up:[\s\S]*?<\/p>/, '')
   .replace('</head>', '<style>#livebar{display:none}</style></head>');
 const H = {'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store', 'Access-Control-Allow-Origin': '*'};

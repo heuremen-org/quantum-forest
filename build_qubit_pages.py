@@ -221,7 +221,7 @@ def render(tpl, n, rs, prev_n, next_n, device, href):
         "NEIGHBOR_RULE": esc(rule),
         "NEIGHBORS": neighbors,
         "RADAR_HREF": esc(RADAR_HREF),
-        "FOOTER": esc(footer),
+        "FOOTER": esc(footer).replace("Heuremen LLC", '<a href="https://heuremen.com">Heuremen LLC</a>'),   # 16 Dec 2026: the company name in a footer links to heuremen.com
     }
     # single pass, so text from the json can never be read as another placeholder
     return re.sub(r"__([A-Z_]+?)__", lambda m: fills[m.group(1)] if m.group(1) in fills else m.group(0), tpl)

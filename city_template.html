@@ -90,7 +90,7 @@ function render(){pickers();const n=C.now,qs=n.qubits||{},ids=Object.keys(qs).ma
  $('fstats').innerHTML=[['',F.status,'status'],['',fn.length?fmt(med(fn.map(fv)),k):NO,'median '+M[k].l],['',fids.length,'qubits with a forecast']].map(([c,v,l])=>`<div class="stat ${c}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
  if(fids.length)grid($('fgrid'),fids,fv,k);else $('fgrid').innerHTML='<div class="slotbox" style="grid-column:1/-1">'+NO+'</div>';
  $('check').textContent=C.last_check.status==='empty'?'no score yet':String(C.last_check.score);
- $('ft').textContent=C.source+' · '+F.source}
+ $('ft').textContent=C.source+' · '+F.source;$('ft').insertAdjacentHTML('beforeend','<p class="so">&copy; 2026 <a href="https://heuremen.com">Heuremen LLC</a>.<br><a href="https://heuremen.org">&ldquo;We found it.&rdquo;</a></p>')}
 function load(c){if(cache[c]){C=cache[c];render();return}fetch(BASE+c+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{cache[c]=C=j;render()}).catch(()=>{$('loc').textContent=c+' · '+NO})}
 function route(){const h=decodeURIComponent(location.hash.slice(1));const c=IDX.cities.find(x=>x.city===h)||IDX.cities.find(x=>x.city==='ibm_fez')||IDX.cities[0];if(c)load(c.city)}
 fetch(BASE+'index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{IDX=j;pickers();route()}).catch(()=>{$('loc').textContent=NO});addEventListener('hashchange',route);

@@ -273,7 +273,7 @@ def ibm_city(root, chip, fmeta, fcs, nf, warn):
     for st, p in reversed(snaps):
         try:
             j = load(p)
-        except (OSError, ValueError) as ex:
+        except (OSError, ValueError, EOFError) as ex:  # 18 Dec 2026: a gz still being written raises EOFError; the 20:52Z tick died on it (launchd down)
             warn.append('%s: unreadable (%s), trying the one before' % (p, ex.__class__.__name__))
             continue
         if j.get('backend_name') not in (None, chip):

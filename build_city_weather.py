@@ -388,7 +388,9 @@ def cepheus_city(path, fmeta, fcs, nf, warn):
 
 
 def write(path, obj):
-    tmp = path + '.tmp'
+    # 19 Dec 2026: two overlapping builds shared one '.tmp' name; one renamed it away and the other crashed (FileNotFoundError, agent down).
+    # A per-process name keeps each write atomic and private.
+    tmp = '%s.%d.tmp' % (path, os.getpid())
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
     os.replace(tmp, path)

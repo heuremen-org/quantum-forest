@@ -1,5 +1,0 @@
-qf_paths.py
-wrangler.toml
-__pycache__/
-*.bak*
-dist/

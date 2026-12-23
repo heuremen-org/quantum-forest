@@ -1,0 +1,8 @@
+# wrangler.example.toml: the live config with every id and address replaced by a placeholder. Fill in your own to run this worker.
+name = "run-forest-map"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+account_id = "<account_id>"
+workers_dev = true
+rules = [{ type = "Text", globs = ["**/*.html", "**/*.txt"], fallthrough = false }]
+kv_namespaces = [{ binding = "LIVE", id = "<id>" }]
